@@ -1,0 +1,12 @@
+[package]
+name = "autofish-native"
+version = "0.1.0"
+edition = "2021"
+description = "Pure Rust native AutoFish UI and input engine with no JavaScript runtime"
+license = "MIT"
+
+[dependencies]
+
+[[bin]]
+name = "autofish-native"
+path = "src/main.rs"

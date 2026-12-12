@@ -1,0 +1,302 @@
+# AutoFish Native
+
+纯 Rust 的 Windows 自动钓鱼工具，参考原版 AutoFish 的行为重新实现。不使用 JavaScript、Electron、Node、WebView 或 nut.js，也不会启动原版 AutoFish。
+
+[中文](#中文) | [English](#english)
+
+发布分支：推送到 `release` 分支会自动构建并发布 GitHub Release。
+
+Release branch: pushing to `release` automatically builds and publishes a GitHub Release.
+
+---
+
+## 中文
+
+### 简介
+
+AutoFish Native 使用原生 Windows 组件实现：
+
+- Win32 原生窗口
+- Material 3 风格界面
+- GDI 屏幕截图
+- Win32 `SendInput` 键鼠输入
+- 单进程目标选择
+- Fishing Zone 框选
+- 连续抛竿、咬钩判断、右键收鱼和自动重抛
+- 中英文语言包
+- 每次启动随机生成应用名称
+
+### 系统要求
+
+- Windows 10 或 Windows 11，64 位
+- 游戏建议使用窗口化或无边框窗口模式
+- 不支持无法正常截图的独占全屏模式
+
+### 安装
+
+AutoFish Native 是便携程序，不需要安装器。
+
+1. 打开 [target/release/autofish-native.exe](target/release/autofish-native.exe)。
+2. 将 `autofish-native.exe` 放在任意可写目录。
+3. 双击运行。程序不需要 JavaScript 运行环境。
+
+如果使用源码：
+
+```powershell
+cargo build --release
+```
+
+输出文件：
+
+```text
+target\release\autofish-native.exe
+```
+
+### 快速使用
+
+1. 先启动游戏，并确认游戏使用窗口化或无边框窗口模式。
+2. 双击 `autofish-native.exe`。
+3. 点击 `高级设置`。
+4. 在 `目标游戏进程` 下拉框中只选择一个游戏进程。
+5. 返回主界面，点击 `选择区域`。
+6. 在屏幕上拖动框选鱼漂附近区域。框选范围尽量紧一些。
+7. 设置 `钓鱼按键`，通常为 `1`。
+8. 设置 `停止按键`。默认是 `2` 或 `Delete`，以界面显示为准。
+9. 点击 `开始`。
+10. 需要停止时，按已设置的停止按键，或点击 `停止`。
+
+### 推荐设置步骤
+
+建议按界面从上到下完成：
+
+```text
+游戏窗口
+  -> 钓鱼区域
+  -> 钓鱼按键和停止按键
+  -> 开始
+```
+
+`游戏版本` 只影响最大等待时间、拾取延迟和 Vanilla 的 Shift+右键行为，不影响能否启动，因此可以在高级设置中按需选择。
+
+### 连续钓鱼流程
+
+程序会循环执行：
+
+```text
+抛竿
+  -> 等待鱼漂
+  -> 锁定最红鱼漂像素
+  -> 采集正常抖动基线
+  -> 连续检测咬钩
+  -> 等待 1 秒
+  -> 右键收鱼
+  -> 等待拾取动画
+  -> 再次抛竿
+```
+
+如果连续找不到鱼漂，会进行有限次重试和随机退避。运行一段时间后还会随机休息，降低机械重复。
+
+### 语言切换
+
+- 点击右上角语言下拉框选择 `中文` 或 `English`
+- 也可以按 `F2` 切换
+- 语言选择会自动保存
+
+### 配置文件
+
+设置保存在：
+
+```text
+%APPDATA%\AutoFishNative\settings.ini
+```
+
+保存内容包括语言、游戏版本、按键、Fishing Zone 和目标进程。
+
+### 常见问题
+
+#### 找不到游戏进程
+
+- 先启动游戏
+- 确认程序和游戏运行在相同权限级别
+- 如果游戏以管理员身份运行，AutoFish Native 也需要相同权限
+
+#### 鼠标无法点击鱼漂
+
+- 使用窗口化或无边框窗口模式
+- 不要把 Fishing Zone 选得过大
+- 确认目标进程选择正确
+
+#### 鱼漂位置不准
+
+- 重新选择 Fishing Zone
+- 让区域内只包含水面和鱼漂，尽量减少角色、UI 和其他红色物体
+
+#### 第一次运行需要选择游戏版本吗
+
+不需要。程序会直接进入主界面。游戏版本在高级设置中按需调整。
+
+### 隐私与网络
+
+- 不联网
+- 不上传截图
+- 不包含 Premium、Donate、YouTube 等引流链接
+- 不加载网页或 JavaScript
+
+### 开发者信息
+
+项目结构：
+
+```text
+src/main.rs       Win32 程序入口和消息循环
+src/app.rs        UI、设置、语言、进程选择和钓鱼状态机
+src/capture.rs    GDI 截图、最红像素定位和画面差分
+src/input.rs      Win32 SendInput 键鼠输入
+src/win32.rs      最小 Win32/GDI 绑定
+src/i18n.rs       中英文语言包
+assets/            钓鱼图标和 Windows 图标资源
+```
+
+---
+
+## English
+
+### Overview
+
+AutoFish Native is a pure-Rust Windows fishing bot inspired by the behavior of the original AutoFish project. It does not use JavaScript, Electron, Node, WebView, or nut.js, and it does not launch the original AutoFish application.
+
+Built with native Windows components:
+
+- Native Win32 window
+- Material 3-inspired interface
+- GDI screen capture
+- Win32 `SendInput` keyboard and mouse input
+- Single game-process selection
+- Drag-to-select Fishing Zone
+- Continuous cast, bite detection, right-click collection, and recast
+- Chinese/English language pack
+- A new random application name on every launch
+
+### Requirements
+
+- 64-bit Windows 10 or Windows 11
+- Windowed or borderless-windowed game mode
+- Exclusive fullscreen is not supported if it prevents screen capture
+
+### Installation
+
+AutoFish Native is portable and does not require an installer.
+
+1. Open [target/release/autofish-native.exe](target/release/autofish-native.exe).
+2. Place `autofish-native.exe` in any writable directory.
+3. Double-click it to run. No JavaScript runtime is required.
+
+Build from source:
+
+```powershell
+cargo build --release
+```
+
+Output:
+
+```text
+target\release\autofish-native.exe
+```
+
+### Quick Guide
+
+1. Start the game and use Windowed or Borderless Windowed mode.
+2. Double-click `autofish-native.exe`.
+3. Open `Advanced Settings`.
+4. Select exactly one game process from the `Target Game Process` dropdown.
+5. Return to the main screen and click `Select Zone`.
+6. Drag a tight rectangle around the fishing bobber area.
+7. Set the `Fishing Key`, usually `1`.
+8. Set the `Stop Key`. The current value is shown in the field.
+9. Click `Start`.
+10. Press the configured Stop Key or click `Stop` when finished.
+
+### Recommended Configuration Order
+
+Follow the UI from top to bottom:
+
+```text
+Game Window
+  -> Fishing Zone
+  -> Fishing Key and Stop Key
+  -> Start
+```
+
+`Game Profile` only affects maximum wait time, loot delay, and Vanilla Shift+right-click behavior. It is optional and does not block startup.
+
+### Continuous Fishing Loop
+
+```text
+Cast
+  -> Find the bobber
+  -> Lock the strongest red bobber pixel
+  -> Learn the normal wobble baseline
+  -> Confirm the bite over consecutive frames
+  -> Wait one second
+  -> Right-click to collect
+  -> Wait for the loot delay
+  -> Cast again
+```
+
+Failed bobber searches retry a limited number of times with randomized backoff. The app also performs occasional random rest breaks.
+
+### Language
+
+- Use the language dropdown in the top-right corner
+- Select `中文` or `English`
+- You can also press `F2`
+- The selection is saved automatically
+
+### Settings File
+
+```text
+%APPDATA%\AutoFishNative\settings.ini
+```
+
+The file stores the language, game profile, key bindings, Fishing Zone, and selected process.
+
+### Troubleshooting
+
+#### The game process is missing
+
+- Start the game first
+- Run both applications at the same privilege level
+- If the game runs as Administrator, run AutoFish Native as Administrator too
+
+#### The mouse does not click the bobber
+
+- Use Windowed or Borderless Windowed mode
+- Keep the Fishing Zone tight
+- Confirm that the selected target process is correct
+
+#### Bobber detection is inaccurate
+
+- Select the Fishing Zone again
+- Keep UI elements, the character, and other red objects outside the zone
+
+#### Is a first-run Game Profile dialog required?
+
+No. The app opens directly on the main screen. Game Profile is optional and available in Advanced Settings.
+
+### Privacy and Network Access
+
+- No network requests
+- No screenshot uploads
+- No Premium, Donate, YouTube, or external help links
+- No web pages or JavaScript are loaded
+
+### Project Layout
+
+```text
+src/main.rs       Win32 entry point and message loop
+src/app.rs        UI, settings, language, process selection, and bot state machine
+src/capture.rs    GDI capture, strongest-red-pixel detection, and frame difference
+src/input.rs      Win32 SendInput keyboard and mouse events
+src/win32.rs      Minimal Win32/GDI bindings
+src/i18n.rs       Chinese/English language pack
+assets/            Fishing icon and Windows icon resources
+```

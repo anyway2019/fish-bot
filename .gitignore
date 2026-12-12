@@ -1,0 +1,5 @@
+/target/
+*.report.md
+*.report.json
+/tools/mingw/mingw.7z
+/tools/7zr.exe
