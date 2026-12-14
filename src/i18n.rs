@@ -62,6 +62,13 @@ pub enum Text {
     Back,
     SelectZoneInstruction,
     SelectZoneTitle,
+    Confirm,
+    Cancel,
+    ZonesSet,
+    ZoneSelectionInvalid,
+    Saved,
+    Cancelled,
+    ZoneSaved,
 }
 
 pub fn tr(language: Language, text: Text) -> &'static str {
@@ -117,11 +124,33 @@ pub fn tr(language: Language, text: Text) -> &'static str {
         (Language::English, Text::Back) => "Back",
         (Language::Chinese, Text::Back) => "返回",
         (Language::English, Text::SelectZoneInstruction) => {
-            "Drag over the fishing bobber area. Esc cancels."
+            "Drag over a bobber. The game window is detected automatically. Confirm to save; Esc cancels."
         }
-        (Language::Chinese, Text::SelectZoneInstruction) => "拖动框选鱼漂所在区域，按 Esc 取消。",
+        (Language::Chinese, Text::SelectZoneInstruction) => {
+            "拖动框选鱼漂区域，程序会自动识别所属窗口。点击“确认”保存，按 Esc 取消。"
+        }
         (Language::English, Text::SelectZoneTitle) => "Select AutoFish Zone",
         (Language::Chinese, Text::SelectZoneTitle) => "选择钓鱼区域",
+        (Language::English, Text::Confirm) => "Confirm",
+        (Language::Chinese, Text::Confirm) => "确认",
+        (Language::English, Text::Cancel) => "Cancel",
+        (Language::Chinese, Text::Cancel) => "取消",
+        (Language::English, Text::ZonesSet) => "Zones set",
+        (Language::Chinese, Text::ZonesSet) => "已设置区域",
+        (Language::English, Text::ZoneSelectionInvalid) => {
+            "The zone must be inside exactly one selected game window. Drag again."
+        }
+        (Language::Chinese, Text::ZoneSelectionInvalid) => {
+            "框选区域必须位于一个已选游戏窗口内，请重新拖动框选。"
+        }
+        (Language::English, Text::Saved) => "Saved",
+        (Language::Chinese, Text::Saved) => "已保存",
+        (Language::English, Text::Cancelled) => "Cancelled",
+        (Language::Chinese, Text::Cancelled) => "已取消",
+        (Language::English, Text::ZoneSaved) => {
+            "Zone saved. Returning to the main screen..."
+        }
+        (Language::Chinese, Text::ZoneSaved) => "区域已保存，正在返回主界面…",
     }
 }
 
@@ -133,6 +162,11 @@ mod tests {
     fn language_pack_has_both_languages() {
         assert_eq!(tr(Language::English, Text::Start), "START");
         assert_eq!(tr(Language::Chinese, Text::Start), "开始");
+        assert_eq!(tr(Language::English, Text::Confirm), "Confirm");
+        assert_eq!(tr(Language::Chinese, Text::Cancel), "取消");
+        assert_eq!(tr(Language::Chinese, Text::ZonesSet), "已设置区域");
+        assert!(tr(Language::English, Text::ZoneSelectionInvalid).contains("exactly one"));
+        assert_eq!(tr(Language::Chinese, Text::Saved), "已保存");
         assert_eq!(Language::Chinese.toggle(), Language::English);
     }
 }

@@ -20,7 +20,7 @@ AutoFish Native 使用原生 Windows 组件实现：
 - Material 3 风格界面
 - GDI 屏幕截图
 - Win32 `SendInput` 键鼠输入
-- 单进程目标选择
+- 多窗口目标选择与独立 Bot 调度
 - Fishing Zone 框选
 - 连续抛竿、咬钩判断、右键收鱼和自动重抛
 - 中英文语言包
@@ -57,9 +57,9 @@ target\release\autofish-native.exe
 1. 先启动游戏，并确认游戏使用窗口化或无边框窗口模式。
 2. 双击 `autofish-native.exe`。
 3. 点击 `高级设置`。
-4. 在 `目标游戏进程` 下拉框中只选择一个游戏进程。
-5. 返回主界面，点击 `选择区域`。
-6. 在屏幕上拖动框选鱼漂附近区域。框选范围尽量紧一些。
+4. 在 `目标游戏进程` 下拉框中勾选一个或多个游戏窗口。
+5. 返回主界面。程序会显示“已设置区域 0/4”，不需要知道 PID 对应哪个窗口。
+6. 对每个可见游戏窗口各点击一次 `选择区域`，在鱼漂附近拖动框选并点击 `确认`。程序会根据区域中心所在的窗口自动关联进程；松开鼠标后选框会保留，点击 `取消` 或按 `Esc` 会放弃本次选择。
 7. 设置 `钓鱼按键`，通常为 `1`。
 8. 设置 `停止按键`。默认是 `2` 或 `Delete`，以界面显示为准。
 9. 点击 `开始`。
@@ -96,6 +96,8 @@ target\release\autofish-native.exe
 
 如果连续找不到鱼漂，会进行有限次重试和随机退避。运行一段时间后还会随机休息，降低机械重复。
 
+选择多个窗口时，每个窗口都有独立的抛竿、咬钩和收鱼状态。框选确认后，程序会自动将区域绑定到区域中心所在的已选游戏窗口，无需手动判断 PID。Windows 同一时间只有一个前台窗口，因此程序会轮流聚焦各目标窗口并串行执行输入。上钩时只会对该区域所属窗口发送右键，不会向所有进程重复发送。请避免游戏窗口互相重叠，否则同一个屏幕点可能对应多个窗口，无法可靠判断点击目标。
+
 ### 语言切换
 
 - 点击右上角语言下拉框选择 `中文` 或 `English`
@@ -110,7 +112,7 @@ target\release\autofish-native.exe
 %APPDATA%\AutoFishNative\settings.ini
 ```
 
-保存内容包括语言、游戏版本、按键、Fishing Zone 和目标进程。
+保存内容包括语言、游戏版本、按键，以及每个窗口各自的 Fishing Zone。已选进程不会在下次启动时自动恢复；重新选择同一个 PID 和标题的窗口后，会恢复该窗口之前保存的区域。如果游戏重启导致 PID 变化，需要重新选择区域。
 
 ### 常见问题
 
@@ -207,9 +209,9 @@ target\release\autofish-native.exe
 1. Start the game and use Windowed or Borderless Windowed mode.
 2. Double-click `autofish-native.exe`.
 3. Open `Advanced Settings`.
-4. Select exactly one game process from the `Target Game Process` dropdown.
-5. Return to the main screen and click `Select Zone`.
-6. Drag a tight rectangle around the fishing bobber area.
+4. Select one or more game windows from the `Target Game Process` dropdown.
+5. Return to the main screen. The app shows `Zones set 0/4`; you do not need to know which PID belongs to which window.
+6. Click `Select Zone` once for each visible game window, drag a tight rectangle around its bobber, and click `Confirm`. The app automatically associates the zone with the selected window containing its center. The box stays visible after release; click `Cancel` / `Esc` to discard it.
 7. Set the `Fishing Key`, usually `1`.
 8. Set the `Stop Key`. The current value is shown in the field.
 9. Click `Start`.
@@ -244,6 +246,8 @@ Cast
 
 Failed bobber searches retry a limited number of times with randomized backoff. The app also performs occasional random rest breaks.
 
+When multiple windows are selected, each keeps an independent cast, bite, and collection state. After a zone is confirmed, it is automatically bound to the selected window containing the zone center. Input remains serialized because Windows exposes only one foreground window at a time. When a bite is detected, only that zone's bound window receives the right-click. Keep game windows non-overlapping so a screen point maps to exactly one window.
+
 ### Language
 
 - Use the language dropdown in the top-right corner
@@ -257,7 +261,7 @@ Failed bobber searches retry a limited number of times with randomized backoff. 
 %APPDATA%\AutoFishNative\settings.ini
 ```
 
-The file stores the language, game profile, key bindings, Fishing Zone, and selected process.
+The file stores the language, game profile, key bindings, and one Fishing Zone per window. Selected processes are cleared on every launch. Selecting the same PID and title again restores that window's saved zone; a changed PID requires selecting the zone again.
 
 ### Troubleshooting
 

@@ -26,6 +26,7 @@ pub const WM_CLOSE: u32 = 0x0010;
 pub const WM_PAINT: u32 = 0x000f;
 pub const WM_ERASEBKGND: u32 = 0x0014;
 pub const WM_TIMER: u32 = 0x0113;
+pub const WM_SETCURSOR: u32 = 0x0020;
 pub const WM_KEYDOWN: u32 = 0x0100;
 pub const WM_KEYUP: u32 = 0x0101;
 pub const WM_MOUSEMOVE: u32 = 0x0200;
@@ -54,6 +55,7 @@ pub const WS_EX_LAYERED: u32 = 0x0008_0000;
 pub const CS_HREDRAW: u32 = 0x0002;
 pub const CS_VREDRAW: u32 = 0x0001;
 pub const SW_SHOW: i32 = 5;
+pub const SW_RESTORE: i32 = 9;
 pub const SW_HIDE: i32 = 0;
 pub const LWA_ALPHA: u32 = 0x0000_0002;
 pub const IDC_ARROW: usize = 32512;
@@ -305,6 +307,14 @@ unsafe extern "system" {
     pub fn set_focus(hwnd: Hwnd) -> Hwnd;
     #[link_name = "SetForegroundWindow"]
     pub fn set_foreground_window(hwnd: Hwnd) -> i32;
+    #[link_name = "GetForegroundWindow"]
+    pub fn get_foreground_window() -> Hwnd;
+    #[link_name = "BringWindowToTop"]
+    pub fn bring_window_to_top(hwnd: Hwnd) -> i32;
+    #[link_name = "AttachThreadInput"]
+    pub fn attach_thread_input(attach: u32, attach_to: u32, attach_input: i32) -> i32;
+    #[link_name = "IsIconic"]
+    pub fn is_iconic(hwnd: Hwnd) -> i32;
     #[link_name = "ClientToScreen"]
     pub fn client_to_screen(hwnd: Hwnd, point: *mut Point) -> i32;
     #[link_name = "SetCursorPos"]
@@ -428,6 +438,8 @@ unsafe extern "system" {
     pub fn get_module_handle_w(name: *const u16) -> Hinstance;
     #[link_name = "GetCurrentProcessId"]
     pub fn get_current_process_id() -> u32;
+    #[link_name = "GetCurrentThreadId"]
+    pub fn get_current_thread_id() -> u32;
     #[link_name = "OpenProcess"]
     pub fn open_process(access: u32, inherit: i32, process_id: u32) -> Handle;
     #[link_name = "QueryFullProcessImageNameW"]
@@ -450,6 +462,48 @@ unsafe extern "system" {
         value: *const c_void,
         size: u32,
     ) -> i32;
+}
+
+pub unsafe fn activate_window(hwnd: Hwnd) -> bool {
+    if hwnd.is_null() || is_window(hwnd) == 0 {
+        return false;
+    }
+    if get_foreground_window() == hwnd {
+        return true;
+    }
+
+    let current_thread = get_current_thread_id();
+    let foreground = get_foreground_window();
+    let foreground_thread = if foreground.is_null() {
+        0
+    } else {
+        get_window_thread_process_id(foreground, std::ptr::null_mut())
+    };
+    let target_thread = get_window_thread_process_id(hwnd, std::ptr::null_mut());
+
+    let attached_foreground = foreground_thread != 0
+        && foreground_thread != current_thread
+        && attach_thread_input(current_thread, foreground_thread, 1) != 0;
+    let attached_target = target_thread != 0
+        && target_thread != current_thread
+        && target_thread != foreground_thread
+        && attach_thread_input(current_thread, target_thread, 1) != 0;
+
+    if is_iconic(hwnd) != 0 {
+        show_window(hwnd, SW_RESTORE);
+    }
+    bring_window_to_top(hwnd);
+    set_foreground_window(hwnd);
+    set_focus(hwnd);
+
+    if attached_target {
+        attach_thread_input(current_thread, target_thread, 0);
+    }
+    if attached_foreground {
+        attach_thread_input(current_thread, foreground_thread, 0);
+    }
+
+    get_foreground_window() == hwnd
 }
 
 pub fn wide(value: &str) -> Vec<u16> {

@@ -10,6 +10,12 @@ pub struct ScreenRect {
     pub height: i32,
 }
 
+impl ScreenRect {
+    pub fn contains(&self, x: i32, y: i32) -> bool {
+        x >= self.x && x < self.x + self.width && y >= self.y && y < self.y + self.height
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct CapturedImage {
     pub width: i32,
