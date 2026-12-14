@@ -98,6 +98,30 @@ target\release\autofish-native.exe
 
 选择多个窗口时，每个窗口都有独立的抛竿、咬钩和收鱼状态。框选确认后，程序会自动将区域绑定到区域中心所在的已选游戏窗口，无需手动判断 PID。Windows 同一时间只有一个前台窗口，因此程序会轮流聚焦各目标窗口并串行执行输入。上钩时只会对该区域所属窗口发送右键，不会向所有进程重复发送。请避免游戏窗口互相重叠，否则同一个屏幕点可能对应多个窗口，无法可靠判断点击目标。
 
+### 多窗口模式
+
+多窗口模式适合同时运行多个 WoW 客户端。程序会为每个已选进程维护独立的抛竿、检测、咬钩和收鱼状态，但键盘与鼠标输入仍按顺序执行，因为 Windows 同一时间只有一个前台窗口。
+
+#### 使用步骤
+
+1. 先启动全部 WoW 客户端，全部使用窗口化或无边框窗口模式。
+2. 打开 `高级设置`，在 `目标游戏进程` 中勾选所有需要自动钓鱼的 `Wow.exe` 进程。不要选择启动器、聊天软件或其他窗口。
+3. 返回主界面，确认显示“已选择 N 个游戏窗口”和“已设置区域 0/N”。
+4. 将游戏窗口并排或错开放置，确保任意两个游戏窗口都不互相覆盖。
+5. 点击 `选择区域`，在第一个窗口中框选鱼漂附近区域并点击 `确认`。程序会根据区域中心所在的窗口自动识别 PID，不需要你判断进程对应哪个窗口。
+6. 对其余每个已选窗口重复框选一次。每成功保存一个区域，计数会增加，例如 `1/4`、`2/4`、`3/4`、`4/4`。
+7. 所有窗口必须使用相同的钓鱼键和停止键。设置完成后点击 `开始`。
+8. 程序会分别检测每个区域。某个区域上钩时，程序只聚焦该区域所属窗口并发送右键收鱼，不会向四个窗口同时发送右键。
+
+#### 多窗口注意事项
+
+- 已设置区域必须达到 `N/N` 才能启动；部分区域缺失时程序会拒绝开始。
+- 游戏窗口不能重叠。重叠区域会被判定为“多个窗口命中”，程序会保留框选界面并要求重新选择。
+- 每个窗口只需成功框选一次。重复框选同一个窗口会覆盖该窗口原区域，区域计数不会增加。
+- 移动窗口不会破坏区域绑定，因为区域按窗口客户区比例保存；修改窗口大小、分辨率或游戏 UI 缩放后应重新框选。
+- 每个窗口的 Bot 状态相互独立，但钓鱼按键、停止按键和 `Game Profile` 是所有窗口共享的设置。
+- 如果游戏重启导致 PID 变化，需要重新选择对应进程和区域。
+
 ### 语言切换
 
 - 点击右上角语言下拉框选择 `中文` 或 `English`
@@ -247,6 +271,30 @@ Cast
 Failed bobber searches retry a limited number of times with randomized backoff. The app also performs occasional random rest breaks.
 
 When multiple windows are selected, each keeps an independent cast, bite, and collection state. After a zone is confirmed, it is automatically bound to the selected window containing the zone center. Input remains serialized because Windows exposes only one foreground window at a time. When a bite is detected, only that zone's bound window receives the right-click. Keep game windows non-overlapping so a screen point maps to exactly one window.
+
+### Multi-Window Mode
+
+Multi-window mode is intended for running several WoW clients at once. Each selected process keeps its own cast, detection, bite, and collection state. Keyboard and mouse input are still serialized because Windows allows only one foreground window at a time.
+
+#### How To Use
+
+1. Start every WoW client and use Windowed or Borderless Windowed mode.
+2. Open `Advanced Settings` and select every `Wow.exe` process that should fish automatically. Do not select launchers, chat apps, or unrelated windows.
+3. Return to the main screen and confirm that it shows `N game windows selected` and `Zones set 0/N`.
+4. Arrange the game windows so that no two game windows overlap.
+5. Click `Select Zone`, draw a tight box around the bobber in the first window, and click `Confirm`. The app automatically identifies the PID from the window containing the zone center; you do not need to know which PID belongs to which window.
+6. Repeat once for every selected window. The counter increases after each successful save, for example `1/4`, `2/4`, `3/4`, and `4/4`.
+7. All windows must use the same Fishing Key and Stop Key. Click `Start` after all zones are configured.
+8. The app monitors each zone independently. When one zone detects a bite, only its bound window is focused and right-clicked; the click is not sent to all four clients.
+
+#### Multi-Window Notes
+
+- Start is blocked until every selected process has its own zone (`N/N`).
+- Game windows must not overlap. A zone that matches multiple windows is rejected and the selection overlay stays open for another attempt.
+- Configure each window only once. Selecting the same window again replaces that window's zone and does not increase the counter.
+- Moving a window does not break its binding because zones are stored as client-area ratios. Re-select affected zones after changing window size, resolution, or game UI scale.
+- Bot state is independent per window, but Fishing Key, Stop Key, and Game Profile are shared by all windows.
+- If a game restarts and its PID changes, select the new process and configure its zone again.
 
 ### Language
 
