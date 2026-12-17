@@ -48,7 +48,13 @@ jobs:
         shell: powershell
         run: |
           New-Item -ItemType Directory -Path dist -Force | Out-Null
-          Compress-Archive -Path target\release\autofish-native.exe, README.md, LICENSE, assets\autofish-256.png -DestinationPath dist\autofish-native-windows-x64.zip -Force
+          $packageRoot = "dist\autofish-native-windows-x64"
+          New-Item -ItemType Directory -Path "$packageRoot\assets", "$packageRoot\docs\screenshots" -Force | Out-Null
+          Copy-Item -LiteralPath target\release\autofish-native.exe -Destination $packageRoot
+          Copy-Item -LiteralPath README.md, LICENSE -Destination $packageRoot
+          Copy-Item -LiteralPath assets\autofish-256.png -Destination "$packageRoot\assets"
+          Copy-Item -Path docs\screenshots\*.png -Destination "$packageRoot\docs\screenshots"
+          Compress-Archive -Path $packageRoot -DestinationPath dist\autofish-native-windows-x64.zip -Force
           Get-FileHash dist\autofish-native-windows-x64.zip -Algorithm SHA256 | Format-List
 
       - name: Upload package artifact
